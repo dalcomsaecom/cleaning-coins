@@ -360,8 +360,8 @@ const light={x:-.5,y:-.6,tx:-.5,ty:-.6};
 let uvOn=false,uvT=0,uvSpot=false,uvMax=0,UR=0,UG=0,UB=0;
 function uvc(f,i){const lu=f.lum[i],am=[z(f.mud[i]),z(f.rust[i]),z(f.soot[i]),z(f.tarn[i]),z(f.acid[i]),Math.max(z(f.dmg[i]),z(f.fil[i])),z(f.crust[i])];
  let bi=-1,bv=0;for(let k=0;k<7;k++)if(am[k]>bv){bv=am[k];bi=k}let r,g,b,hit=bi>=0;
- if(bi<0){const pl=f.pol[i]>=.97;if(pl){r=8+lu*22;g=4+lu*10;b=20+lu*40}else{const q=1-f.pol[i]*.5;r=(40+lu*30)*q;g=(80+lu*50)*q;b=(150+lu*70)*q}}
- else{const C=UVC[bi],k=.45+.55*Math.sqrt(bv),pz=bi===4?.75+.25*Math.sin(uvT*10):1;r=C[0]*k*pz;g=C[1]*k*pz;b=C[2]*k*pz}
+ if(bi<0){const pl=f.pol[i]>=.97;if(pl){r=6+lu*14;g=3+lu*6;b=14+lu*26}else{const q=1-f.pol[i]*.5;r=(30+lu*24)*q;g=(60+lu*40)*q;b=(125+lu*60)*q}}
+ else{const C=UVC[bi],k=.78+.22*Math.sqrt(bv),pz=bi===4?.75+.25*Math.sin(uvT*10):.9+.1*Math.sin(uvT*5);r=C[0]*k*pz;g=C[1]*k*pz;b=C[2]*k*pz}
  const sc=z(f.scr[i]);if(sc>0){hit=true;if(f.g2[i]>.7){const w=Math.min(1,sc*2)*(bi<0?.7:.35);r=mix(r,255,w);g=mix(g,255,w);b=mix(b,255,w)}}
  UR=r;UG=g;UB=b;return hit}
 const UVC=[[255,215,0],[255,85,0],[255,0,190],[0,210,255],[60,255,60],[170,100,255],[255,170,205]],UVN=['흙','녹','그을음','변색','산성액','파손·퍼티','석회·따개비'];
@@ -371,7 +371,7 @@ function render(){
  const lh=Math.hypot(lx,ly)||1,sdo=Math.round(lx/lh*4)+Math.round(ly/lh*4)*W,lvGreen=LEVELS[lvI].green;
  let hx=lx,hy=ly,hz=lz+1;const hl=Math.hypot(hx,hy,hz);hx/=hl;hy/=hl;hz/=hl;
  const bdx=-light.x,bdy=-light.y,bl=Math.hypot(bdx,bdy)||1,sc=-.25+Math.hypot(light.x,light.y)*.2;
- const nowT=performance.now(),spR=brushR()*2.4,anyRev=uvMax>nowT;
+ const nowT=performance.now(),spR=brushR()*3.1,anyRev=uvMax>nowT;
  for(let y=0;y<H;y++){const yy=y/H-.5;for(let x=0;x<W;x++){const i=y*W+x,o=i*4,m=f.mask[i];if(m<=0){d[o+3]=0;continue}
   const spD=uvSpot?Math.hypot(x-ptr.x,y-ptr.y):1e9,spot=uvSpot?clamp((spR-spD)/14):0;
   if(spot>=1){uvc(f,i);d[o]=UR;d[o+1]=UG;d[o+2]=UB;d[o+3]=m*255;continue}
@@ -406,7 +406,7 @@ function render(){
   const w=Math.min(1,f.wet[i]);if(w>0){r*=1-.22*w;g*=1-.2*w;b*=1-.14*w;const ws=w*(sp*200+sheen*25);r+=ws;g+=ws;b+=ws}
   if(uvSpot){const dk=.55;r*=dk;g*=dk*.9;b*=dk*1.15}
   if(spot>0){uvc(f,i);r=mix(r,UR,spot);g=mix(g,UG,spot);b=mix(b,UB,spot)}
-  else if(anyRev&&f.uvt[i]>nowT&&uvc(f,i)){const a=clamp((f.uvt[i]-nowT)/1500)*.8;r=mix(r,UR,a);g=mix(g,UG,a);b=mix(b,UB,a)}
+  else if(anyRev&&f.uvt[i]>nowT&&uvc(f,i)){const a=clamp((f.uvt[i]-nowT)/1500)*.95;r=mix(r,UR,a);g=mix(g,UG,a);b=mix(b,UB,a)}
   d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=m*255}}
  cx.putImageData(img,0,0)}
 
@@ -491,7 +491,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  const f=faces[cur];
  if(f&&!cleared&&mg.ph==='off'){elapsed=(now-t0)/1000;const s=elapsed|0;$('timer').textContent=`${String(s/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
  {const isUV=f&&TOOLS[tool].id==='uv';uvSpot=isUV&&ptr.down&&ptr.in&&!cleared;uvOn=isUV;uvT=now/1000;
-  if(uvSpot){const R0=brushR()*2.4,W=f.W,H=f.H,ex=now+30000;for(let y=Math.max(0,ptr.y-R0|0);y<Math.min(H,ptr.y+R0);y++)for(let x=Math.max(0,ptr.x-R0|0);x<Math.min(W,ptr.x+R0);x++){if(Math.hypot(x-ptr.x,y-ptr.y)<R0-8)f.uvt[y*W+x]=ex}uvMax=Math.max(uvMax,ex);dirtyR=true}
+  if(uvSpot){const R0=brushR()*3.1,W=f.W,H=f.H,ex=now+30000;for(let y=Math.max(0,ptr.y-R0|0);y<Math.min(H,ptr.y+R0);y++)for(let x=Math.max(0,ptr.x-R0|0);x<Math.min(W,ptr.x+R0);x++){if(Math.hypot(x-ptr.x,y-ptr.y)<R0-8)f.uvt[y*W+x]=ex}uvMax=Math.max(uvMax,ex);dirtyR=true}
   const rem=uvMax-now;$('uvTag').classList.toggle('show',!uvSpot&&rem>0&&!isUV);if(rem>0)$('uvTag').textContent=`자외선 표시 · ${Math.ceil(rem/1000)}초`;
   $('bench').classList.toggle('uv',uvSpot);$('bench').classList.toggle('uvleg',isUV||rem>0)}
  miniTick(now);
@@ -673,7 +673,7 @@ function drawTool(now){const d=fxSize();DPR=d;fc.setTransform(1,0,0,1,0,0);fc.cl
  else if(T==='putty'){spr(c,'putty',-78,-34,.1,.8);spr(c,'pick',sc*4,0,-.55+sc*.05)}
  else if(T==='sand')spr(c,'sand',sc*8,sc*2,-.2+sc*.03);
  else if(T==='cloth'){const a=dn?t*8:0;spr(c,'cloth',Math.cos(a)*7,Math.sin(a)*7,.15+a*.1)}
- else if(T==='uv'){const R0=brushR()*2.4*cr.width/f.W;c.save();c.globalCompositeOperation='lighter';
+ else if(T==='uv'){const R0=brushR()*3.1*cr.width/f.W;c.save();c.globalCompositeOperation='lighter';
   if(dn){const g=c.createRadialGradient(0,0,R0*.2,0,0,R0*1.15);g.addColorStop(0,'rgba(120,60,255,.10)');g.addColorStop(1,'rgba(120,60,255,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,R0*1.15,0,7);c.fill();
    const bg=c.createLinearGradient(70,-70,0,0);bg.addColorStop(0,'rgba(150,90,255,.35)');bg.addColorStop(1,'rgba(150,90,255,.05)');c.fillStyle=bg;c.beginPath();c.moveTo(62,-82);c.lineTo(84,-60);c.lineTo(R0*.7,R0*.7);c.lineTo(-R0*.7,-R0*.7);c.closePath();c.fill()}
   else{c.strokeStyle='rgba(170,120,255,.6)';c.setLineDash([5,5]);c.lineWidth=1.5;c.beginPath();c.arc(0,0,R0,0,7);c.stroke();c.setLineDash([])}

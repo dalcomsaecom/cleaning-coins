@@ -336,7 +336,9 @@ const fmt=p=>(p>=99.995?100:Math.min(99.9,Math.floor(p*10)/10)).toFixed(1)+'%';
 
 /* ---------- 상태 ---------- */
 let faces=[],cur=0,tool=0,lvI=0,unlocked=1,best={},t0=0,elapsed=0,cleared=false,dirtyR=true,parts=[];
+const UNLOCK_ALL=false;
 try{unlocked=+localStorage.getItem('coin500u')||1;best=JSON.parse(localStorage.getItem('coin500b')||'{}')}catch(e){}
+if(UNLOCK_ALL)unlocked=LEVELS.length;
 const cv=$('cv'),cx=cv.getContext('2d');let img;
 
 function setFace(k,anim=true){cur=k;const f=faces[k];cv.width=f.W;cv.height=f.H;img=cx.createImageData(f.W,f.H);
@@ -360,7 +362,7 @@ function uvc(f,i){const lu=f.lum[i],am=[z(f.mud[i]),z(f.rust[i]),z(f.soot[i]),z(
  let bi=-1,bv=0;for(let k=0;k<7;k++)if(am[k]>bv){bv=am[k];bi=k}let r,g,b,hit=bi>=0;
  if(bi<0){const pl=f.pol[i]>=.97;if(pl){r=8+lu*22;g=4+lu*10;b=20+lu*40}else{const q=1-f.pol[i]*.5;r=(40+lu*30)*q;g=(80+lu*50)*q;b=(150+lu*70)*q}}
  else{const C=UVC[bi],k=.45+.55*Math.sqrt(bv),pz=bi===4?.75+.25*Math.sin(uvT*10):1;r=C[0]*k*pz;g=C[1]*k*pz;b=C[2]*k*pz}
- const sc=z(f.scr[i]);if(sc>0&&f.g2[i]>.58){const w=Math.min(1,sc*3)*.85;r=mix(r,255,w);g=mix(g,255,w);b=mix(b,255,w);hit=true}
+ const sc=z(f.scr[i]);if(sc>0){hit=true;if(f.g2[i]>.7){const w=Math.min(1,sc*2)*(bi<0?.7:.35);r=mix(r,255,w);g=mix(g,255,w);b=mix(b,255,w)}}
  UR=r;UG=g;UB=b;return hit}
 const UVC=[[255,215,0],[255,85,0],[255,0,190],[0,210,255],[60,255,60],[170,100,255],[255,170,205]],UVN=['흙','녹','그을음','변색','산성액','파손·퍼티','석회·따개비'];
 function render(){
@@ -548,7 +550,7 @@ $('resetAll').onclick=()=>{const pause=performance.now();
  $('mBody').innerHTML='<h3>처음부터 다시?</h3><p>열어 둔 단계와 기록이 모두 지워지고 1단계부터 다시 시작해요.</p><div class="row2"><button id="rNo">취소</button><button id="rYes">초기화</button></div>';
  $('modal').classList.add('show');
  $('rNo').onclick=()=>{$('modal').classList.remove('show');t0+=performance.now()-pause};
- $('rYes').onclick=()=>{$('modal').classList.remove('show');unlocked=1;best={};try{localStorage.removeItem('coin500u');localStorage.removeItem('coin500b')}catch(e){}startLevel(0)}};
+ $('rYes').onclick=()=>{$('modal').classList.remove('show');unlocked=UNLOCK_ALL?LEVELS.length:1;best={};try{localStorage.removeItem('coin500u');localStorage.removeItem('coin500b')}catch(e){}startLevel(0)}};
 $('sz').oninput=()=>{dirtyR=true};
 addEventListener('keydown',e=>{if($('modal').classList.contains('show')){if(e.key==='Enter'||e.key==='Escape')$('mBody').querySelector('button')?.click();return}
  if(e.key>='1'&&e.key<='9'){const v=visT();if(+e.key<=v.length)pickTool(v[+e.key-1])}
